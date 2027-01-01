@@ -35,6 +35,10 @@ class EditSettingController(private val activity: Activity) {
         val bundle = Bundle()
         bundle.putInt("action", action)
         bundle.putLong("habit", habit.id!!)
+        // The uuid survives a backup restore into a fresh install,
+        // unlike the database id. Keep the id as well so actions
+        // saved here still work if the app is downgraded.
+        habit.uuid?.let { bundle.putString("habitUuid", it) }
 
         activity.setResult(
             Activity.RESULT_OK,
