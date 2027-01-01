@@ -29,7 +29,18 @@ object SettingUtils {
         val bundle = intent.getBundleExtra(EXTRA_BUNDLE) ?: return null
         val action = bundle.getInt("action")
         if (action < 0 || action > 4) return null
-        val habit = allHabits.getById(bundle.getLong("habit")) ?: return null
+        // Database ids are reassigned when a backup is restored into a
+        // fresh install, so an action saved before the restore would
+        // act on whichever habit now holds the old id. The habit uuid
+        // survives the restore; prefer it whenever it was saved, and
+        // do nothing if it no longer exists. The id is only a fallback
+        // for actions saved by older versions, which have no uuid.
+        val uuid = bundle.getString("habitUuid")
+        val habit = if (uuid != null) {
+            allHabits.getByUUID(uuid)
+        } else {
+            allHabits.getById(bundle.getLong("habit"))
+        } ?: return null
         return Arguments(action, habit)
     }
 
